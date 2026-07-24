@@ -35,24 +35,39 @@ This installs two binaries:
 
 ### Shell Completions
 
-`olha` can generate completion scripts for your shell.
+`olha` supports dynamic tab completion for bash, zsh, fish, PowerShell, and elvish.
+Rather than installing a static script, your shell calls the `olha` binary at completion
+time — so completions always match the installed version and never need regenerating
+after an upgrade.
+
+Run `install-completion` for your shell and follow the printed instructions:
 
 ```bash
-# zsh — install into any directory on $fpath
-olha completions zsh > ~/.zfunc/_olha
-# ensure ~/.zfunc is on $fpath, then in your .zshrc:
-#   autoload -Uz compinit && compinit
-
-# bash
-olha completions bash > ~/.local/share/bash-completion/completions/olha
-
-# fish
-olha completions fish > ~/.config/fish/completions/olha.fish
+olha install-completion zsh
+olha install-completion bash
+olha install-completion fish
 ```
 
-The zsh script also registers an `ola` alias (`olha` spelled in Portuguese,
-meaning "look"). Add `alias ola=olha` to your shell rc and `ola <TAB>` will
-complete the same subcommands and flags as `olha <TAB>`.
+For zsh, that prints the lines to add to `~/.zshrc` **after** `compinit`:
+
+```zsh
+autoload -U compinit
+compinit
+source <(COMPLETE=zsh olha)
+zstyle ':completion:*:*:olha:*:*' sort false
+```
+
+To write the activation snippet straight to a file instead of printing it, pass
+`--output` (`-o`):
+
+```bash
+olha install-completion fish --output ~/.config/fish/completions/olha.fish
+```
+
+Then restart your shell.
+
+> **Note**: `olha` must be on your `$PATH` — the shell invokes the binary on every
+> completion.
 
 ## Quick Start
 
@@ -600,6 +615,19 @@ emitted, so `olha-popup` and `olha subscribe` stay quiet. History is
 always recoverable via `olha list`. Critical-urgency notifications
 are silenced unless `[dnd].allow_critical = true` is set; see the
 [Do Not Disturb config section](#do-not-disturb).
+
+### Shell Completions
+
+```bash
+olha install-completion zsh                  # Print setup instructions for your shell
+olha install-completion fish -o <path>       # Write the activation snippet to a file
+```
+
+Accepted shells: `bash`, `elvish`, `fish`, `powershell`, `zsh`. Without
+`--output`, the command prints the lines to add to your shell's rc file;
+with `--output` (`-o`) it writes those lines to the given path, creating
+parent directories as needed. See
+[Shell Completions](#shell-completions) under Installation for full setup.
 
 ## Notification Lifecycle
 
